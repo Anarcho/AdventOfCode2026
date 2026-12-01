@@ -1,0 +1,7 @@
+.{
+    .name = .AdventOfCode2026,
+    .version = "0.0.1",
+    .minimum_zig_version = "0.17.1",
+    .paths = .{""},
+    .fingerprint = 0x2e16ff457c36583f,
+}
