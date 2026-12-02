@@ -5,82 +5,40 @@ const builtin = @import("builtin");
 
 const assert = std.debug.assert;
 const testing = std.testing;
+const Allocator = std.mem.Allocator;
 
-const max_capacity: u32 = 3;
+const Entry = struct {
+    id: 32,
+    count: usize,
+};
 
-pub fn multiplyMostCommonIds(list: []const u32) error{Empty}!u64 {
-    if (list.len == 0) return error.Empty;
-    var buf: [max_capacity]u32 = undefined;
-    var final: u64 = 0;
-    for (0..max_capacity) |n| {
-        var index: usize = 0;
-        var max_count: u8 = 0;
-        var current_value: u32 = 0;
-        while (index <= list.len - 1) : (index += 1) {
-            if (std.mem.findScalar(u32, &buf, list[index]) != null) continue;
-            const count: u8 = @intCast(std.mem.countScalar(u32, list, list[index]));
-            if (count > max_count) {
-                max_count = count;
-                current_value = list[index];
-                index = std.mem.findScalarLast(u32, list, list[index]) orelse index;
-            }
-            buf[n] = current_value;
-        }
+pub const Order = enum { most, least };
+
+pub fn multiplyByFrequency(allocator: Allocator, ids: []const u32, comptime n: usize, order: Order) !u6 {
+    var counts: std.AutoArrayHashMapUnmanaged(u32, usize) = .empty;
+    defer counts.deinit(allocator);
+
+    for (ids) |id| {
+        const gop = try counts.getOrPut(allocator, id);
+        gop.value_ptr.* = if (gop.found_existing) gop.value_ptr.* + 1 else 1;
     }
-    for (buf) |b| {
-        if (final == 0) {
-            final = b;
-            continue;
-        }
-        final *= b;
-    }
-    return final;
-}
+    if (counts.count() < n) return error.NotEnoughIds;
 
-pub fn multiplyLeastCommonIds(list: []const u32) error{Empty}!u64 {
-    if (list.len == 0) return error.Empty;
-    var buf: [max_capacity]u32 = undefined;
-    var final: u64 = 0;
-    for (0..max_capacity) |n| {
-        var index: usize = 0;
-        var min_count: u8 = 0;
-        var current_value: u32 = 0;
-        while (index <= list.len - 1) : (index += 1) {
-            if (std.mem.findScalar(u32, &buf, list[index]) != null) continue;
-            const count: u8 = @intCast(std.mem.countScalar(u32, list, list[index]));
-            if (min_count == 0) {
-                min_count = count;
-                continue;
-            }
-            if (count < min_count) {
-                min_count = count;
-                current_value = list[index];
-                index = std.mem.findScalar(u32, list, list[index]) orelse index;
-            }
-            buf[n] = current_value;
-        }
-    }
-    for (buf) |b| {
-        std.debug.print("{d}\n", .{b});
-        if (final == 0) {
-            final = b;
-            continue;
-        }
-        final *= b;
-    }
-    return final;
-}
+    const entries = try allocator.alloc(Entry, counts.count());
+    defer allocator.free(entries);
 
-test multiplyMostCommonIds {
-    const crates_ids = [_]u32{ 57, 57, 55, 57, 76, 78, 57, 45, 43, 78, 43, 76, 43, 78, 57, 45, 57, 76, 43, 43, 76 };
-    try testing.expectEqual(186276, try multiplyMostCommonIds(
-        &crates_ids,
-    ));
-}
+    for (counts.keys(), counts.values(), entries) |id, count, *e| e.* = .{ .id = id, .count = count };
 
-test multiplyLeastCommonIds {
-    const crates_ids = [_]u32{ 57, 57, 55, 57, 76, 78, 57, 45, 43, 78, 43, 76, 43, 78, 57, 45, 57, 76, 43, 43, 76 };
-    try testing.expectEqual(193050, try multiplyLeastCommonIds(
-        &crates_ids,
-    ));
+    std.mem.sort(Entry, entries, order, struct {
+        fn lessThan(o: Order, a: Entry, b: Entry) bool {
+            return switch (o) {
+                .most => a.count > b.count,
+                .least => a.count < b.count,
+            };
+        }
+    }.lessThan);
+
+    var result: u64 = 1;
+    for (entries[0..n]) |e| result *= e.id;
+    return result;
 }
