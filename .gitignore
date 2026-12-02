@@ -2,3 +2,7 @@
 zig-out/
 zig-pkg/
 *.o
+
+# AoC puzzle inputs (not to be shared)
+numbers.txt
+inputs/
