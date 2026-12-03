@@ -1,6 +1,6 @@
 const std = @import("std");
 
-const utils = [_][]const u8{"numbers"};
+const solutions = [_][]const u8{"1"};
 
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
@@ -20,18 +20,18 @@ pub fn build(b: *std.Build) void {
     const test_step = b.step("test", "Run the tests");
     const check_step = b.step("check", "Check compiles");
 
-    for (utils) |name| {
-        const utils_mod = b.addModule(name, .{
-            .root_source_file = b.path(b.fmt("src/{s}.zig", .{name})),
+    for (solutions) |name| {
+        const solutions_mod = b.addModule(name, .{
+            .root_source_file = b.path(b.fmt("src/solution-{s}.zig", .{name})),
             .target = target,
             .optimize = optimize,
         });
 
-        aoc_mod.addImport(name, utils_mod);
+        aoc_mod.addImport(b.fmt("solution-{s}", .{name}), solutions_mod);
 
         const tests = b.addTest(.{
             .name = name,
-            .root_module = utils_mod,
+            .root_module = solutions_mod,
         });
 
         check_step.dependOn(&tests.step);
