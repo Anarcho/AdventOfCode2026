@@ -6,17 +6,7 @@ const builtin = @import("builtin");
 const assert = std.debug.assert;
 const testing = std.testing;
 const Allocator = std.mem.Allocator;
-
-// ids: u32
-// n: usize - size
-// order: Order enum - most to least
-
-// init counts as hash map of u32 usize
-// for each id -get or put the id
-// if the value exists value plus 1 or is 1
-
-// if hm counts are less then the size -error not enough ids
-// sort the
+const Io = std.Io;
 
 const Entry = struct {
     id: u32,
@@ -24,8 +14,37 @@ const Entry = struct {
 };
 
 pub const Order = enum { most, least };
+pub const Part = enum { part1, part2, both };
 
-pub fn multiplyByFrequency(allocator: Allocator, ids: []const u32, comptime n: usize, order: Order) !u64 {
+pub fn runDay01(allocator: Allocator, content: []u8, part: Part) !void {
+    var tokens = std.mem.tokenizeAny(u8, content, " \t\n\n,");
+
+    var numbers_input: std.ArrayList(u32) = .empty;
+    defer numbers_input.deinit(allocator);
+
+    while (tokens.next()) |token| {
+        const value = try std.fmt.parseInt(u32, token, 10);
+        try numbers_input.append(allocator, value);
+    }
+
+    switch (part) {
+        .both => {
+            const part1 = try multiplyByFrequency(allocator, numbers_input.items, 3, .most);
+            const part2 = try multiplyByFrequency(allocator, numbers_input.items, 3, .least);
+            std.debug.print("Both ran - max: {d}, min: {d}\n", .{ part1, part2 });
+        },
+        .part1 => {
+            const part1 = try multiplyByFrequency(allocator, numbers_input.items, 3, .most);
+            std.debug.print("part 1 only - max: {d}\n", .{part1});
+        },
+        .part2 => {
+            const part2 = try multiplyByFrequency(allocator, numbers_input.items, 3, .least);
+            std.debug.print("part 2 only - min: {d}\n", .{part2});
+        },
+    }
+}
+
+fn multiplyByFrequency(allocator: Allocator, ids: []const u32, comptime n: usize, order: Order) !u64 {
     var counts: std.AutoArrayHashMapUnmanaged(u32, usize) = .empty;
     defer counts.deinit(allocator);
 
