@@ -5,6 +5,7 @@ const builtin = @import("builtin");
 
 const solution_1 = @import("solution-1");
 const solution_2 = @import("solution-2");
+const solution_3 = @import("solution-3");
 
 const assert = std.debug.assert;
 const testing = std.testing;
@@ -49,11 +50,15 @@ pub fn main(init: std.process.Init) !void {
             defer allocator.free(content);
             _ = try solution_1.runDay01(allocator, content, .both);
         },
-        2,
-        => {
+        2 => {
             const content = try std.Io.Dir.cwd().readFileAlloc(io, solution.input_path, allocator, .unlimited);
             defer allocator.free(content);
             _ = try solution_2.runDay02(content, .part1);
+        },
+        3 => {
+            const content = try std.Io.Dir.cwd().readFileAlloc(io, solution.input_path, allocator, .unlimited);
+            defer allocator.free(content);
+            _ = try solution_3.runDay03(allocator, content);
         },
         else => {
             std.debug.print("nothing to run or not valid number\n", .{});

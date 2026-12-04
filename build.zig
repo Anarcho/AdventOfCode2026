@@ -1,6 +1,6 @@
 const std = @import("std");
 
-const solutions = [_][]const u8{ "1", "2" };
+const solutions = [_][]const u8{ "1", "2", "3" };
 
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
