@@ -1,4 +1,4 @@
-//! Utility functions used for the AOC 2026
+//! Day 1: Dusty shed
 
 const std = @import("std");
 const builtin = @import("builtin");

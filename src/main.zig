@@ -4,6 +4,7 @@ const std = @import("std");
 const builtin = @import("builtin");
 
 const solution_1 = @import("solution-1");
+const solution_2 = @import("solution-2");
 
 const assert = std.debug.assert;
 const testing = std.testing;
@@ -28,13 +29,11 @@ pub fn main(init: std.process.Init) !void {
                 const path_str = try std.fmt.allocPrint(allocator, "inputs/day0{d}.txt", .{day_number});
                 solution.day_number = day_number;
                 solution.input_path = path_str;
-                std.debug.print("day: {s}\n", .{solution.input_path});
             },
             10...12 => {
                 const path_str = try std.fmt.allocPrint(allocator, "inputs/day{d}.txt", .{day_number});
                 solution.day_number = day_number;
                 solution.input_path = path_str;
-                std.debug.print("day: {s}\n", .{solution.input_path});
             },
             else => {
                 solution.day_number = 0;
@@ -49,6 +48,12 @@ pub fn main(init: std.process.Init) !void {
             const content = try std.Io.Dir.cwd().readFileAlloc(io, solution.input_path, allocator, .unlimited);
             defer allocator.free(content);
             _ = try solution_1.runDay01(allocator, content, .both);
+        },
+        2,
+        => {
+            const content = try std.Io.Dir.cwd().readFileAlloc(io, solution.input_path, allocator, .unlimited);
+            defer allocator.free(content);
+            _ = try solution_2.runDay02(content, .part1);
         },
         else => {
             std.debug.print("nothing to run or not valid number\n", .{});
